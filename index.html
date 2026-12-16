@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MilanHD Team – Bewerbung</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a0b;--card:#17131a;--line:#342b33;--txt:#f7f3f4;--mut:#b3a7ad;--red:#e5192f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Manrope,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:48px 20px 70px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+.wrap{max-width:760px;margin:auto}
+h1{font:700 clamp(2rem,7vw,3.6rem)/1.1 Unbounded,sans-serif;margin:24px 0 8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{padding:24px 20px 60px}
+form,.app,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.grid{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label{display:block;font-weight:600;margin-bottom:14px}
+input,select,textarea{width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button{background:var(--red);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:800 1rem Manrope,sans-serif;cursor:pointer}
+button.alt{background:#000;border:1px solid #fff5}
+.app h3{margin:0}.app p{white-space:pre-wrap;margin:4px 0 12px;overflow-wrap:anywhere}
+.mut{color:var(--mut)}.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><button class="alt" id="tabForm">Bewerben</button><button class="alt" id="tabTeam">Team-Bereich</button></nav>
+<h1>Werde Teil vom MilanHD Team</h1>
+<div>Moderator, Supporter oder Teamleitung: Erzähl uns, wer du bist.</div>
+</div></header>
+<main class="wrap">
+<p id="msg" role="status"></p>
+
+<form id="form">
+<div class="grid">
+<label>Roblox-Name<input name="roblox" required maxlength="40"></label>
+<label>Discord-Name<input name="discord" required maxlength="40"></label>
+<label>Alter<input name="alter_jahre" type="number" min="10" max="99" required></label>
+<label>Zeitzone / Land<input name="land" required maxlength="60"></label>
+<label>Gewünschter Rang<select name="rang"><option>Moderator</option><option>Supporter</option><option>Teamleitung</option></select></label>
+<label>Wie lange bist du auf dem Server?<input name="dauer" required maxlength="60"></label>
+<label>Stunden pro Woche<input name="stunden" type="number" min="1" max="100" required></label>
+</div>
+<label>Deine Erfahrung als Moderator<textarea name="erfahrung" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum möchtest du ins Team?<textarea name="motivation" rows="4" maxlength="1500" required></textarea></label>
+<label>Jemand beleidigt andere. Was tust du?<textarea name="szenario" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum gerade du?<textarea name="warum" rows="3" maxlength="1500" required></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label><input type="checkbox" required>Meine Angaben dürfen für die Bewerbung gespeichert und vom Team gelesen werden.</label>
+<button>Bewerbung absenden</button>
+</form>
+
+<section id="team" hidden>
+<form id="login" class="box">
+<label>E-Mail<input name="email" type="email" required></label>
+<label>Passwort<input name="pw" type="password" required></label>
+<button>Anmelden</button>
+</form>
+<div id="dash" hidden>
+<div class="box"><label>Suche nach Name oder Status<input id="search"></label><button class="alt" id="logout">Abmelden</button></div>
+<div id="list"></div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings → API)
+const URL_ = "https://DEIN-PROJEKT.supabase.co";
+const KEY = "DEIN_ANON_KEY"; // nur der anon key, NIE der service_role key!
+
+const $ = id => document.getElementById(id);
+const say = t => { $("msg").textContent = t; $("msg").scrollIntoView({block:"nearest"}); };
+const ready = !URL_.includes("DEIN-") && window.supabase;
+const db = ready ? supabase.createClient(URL_, KEY) : null;
+if (!ready) say("Noch nicht verbunden: Trage in index.html deine Supabase-Daten ein.");
+let apps = [];
+
+function show(team){ $("form").hidden = team; $("team").hidden = !team; if (team && db) load(); }
+$("tabForm").onclick = () => show(false);
+$("tabTeam").onclick = () => show(true);
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return say("Absenden geht erst, wenn Supabase eingetragen ist.");
+  const d = Object.fromEntries(new FormData(e.target));
+  if (d.website) return; // Spam-Falle
+  delete d.website;
+  const btn = e.submitter; btn.disabled = true;
+  const {error} = await db.from("bewerbungen").insert(d);
+  btn.disabled = false;
+  if (error) return say(error.code === "23505" ? "Du hast schon eine offene Bewerbung." : "Senden fehlgeschlagen. Bitte versuche es erneut.");
+  e.target.reset(); say("Bewerbung abgesendet. Das Team meldet sich auf Discord bei dir.");
+};
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return;
+  const f = new FormData(e.target);
+  const {error} = await db.auth.signInWithPassword({email:f.get("email"), password:f.get("pw")});
+  if (error) return say("Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.");
+  e.target.reset(); say(""); load();
+};
+$("logout").onclick = async () => { await db.auth.signOut(); apps = []; $("list").replaceChildren(); load(); };
+
+async function load(){
+  const {data:{session}} = await db.auth.getSession();
+  $("login").hidden = !!session; $("dash").hidden = !session;
+  if (!session) return;
+  const {data, error} = await db.from("bewerbungen").select("*").order("created_at",{ascending:false});
+  if (error) return say("Bewerbungen konnten nicht geladen werden.");
+  apps = data; render();
+}
+
+function el(tag, text){ const x = document.createElement(tag); if (text !== undefined) x.textContent = text; return x; }
+function render(){
+  const q = $("search").value.toLowerCase();
+  const hits = apps.filter(a => (a.roblox+" "+a.discord+" "+a.status).toLowerCase().includes(q));
+  $("list").replaceChildren(...hits.map(a => {
+    const card = el("article"); card.className = "app";
+    card.append(el("h3", `${a.discord} (${a.rang}) – ${a.status}`));
+    const info = el("p", `Roblox: ${a.roblox} | Alter: ${a.alter_jahre} | ${a.land} | ${a.stunden} Std./Woche | Auf dem Server: ${a.dauer} | ${new Date(a.created_at).toLocaleDateString("de-DE")}`);
+    info.className = "mut"; card.append(info);
+    const det = el("details"); det.append(el("summary","Antworten lesen"));
+    for (const [k,t] of [["erfahrung","Erfahrung"],["motivation","Motivation"],["szenario","Bei Beleidigung"],["warum","Warum du?"]])
+      det.append(el("strong",t), el("p",a[k]));
+    card.append(det);
+    const row = el("nav");
+    for (const s of ["Offen","Angenommen","Abgelehnt","Archiviert"]) {
+      const b = el("button", s); b.className = a.status === s ? "" : "alt";
+      b.onclick = async () => {
+        const {error} = await db.from("bewerbungen").update({status:s}).eq("id",a.id);
+        if (error) return say("Status konnte nicht geändert werden.");
+        load();
+      };
+      row.append(b);
+    }
+    card.append(row); return card;
+  }));
+  if (!hits.length) $("list").append(el("p", apps.length ? "Kein Treffer." : "Noch keine Bewerbungen. Teile den Link im Discord."));
+}
+$("search").oninput = render;
+</script>
+</body>
+</html>
