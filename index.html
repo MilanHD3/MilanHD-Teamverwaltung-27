@@ -56,7 +56,7 @@ button.alt{background:#000;border:1px solid #fff5}
 
 <section id="team" hidden>
 <form id="login" class="box">
-<label>E-Mail<input name="email" type="email" required></label>
+<label>Benutzername<input name="user" autocomplete="username" required></label>
 <label>Passwort<input name="pw" type="password" required></label>
 <button>Anmelden</button>
 </form>
@@ -67,81 +67,97 @@ button.alt{background:#000;border:1px solid #fff5}
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings → API)
-const URL_ = "https://DEIN-PROJEKT.supabase.co";
-const KEY = "DEIN_ANON_KEY"; // nur der anon key, NIE der service_role key!
+// ===== EINSTELLUNGEN: hier darfst du ändern =====
+const ADMIN_NAMEN = ["MilaHD-Teamverwaltung", "MilanHD-Teamverwaltung"]; // Benutzername (Groß/Klein egal)
+const ADMIN_PASSWORT = "Teamverwaltung-by-MilanHD-YAJekN?";
+const DISCORD_WEBHOOK = ""; // hier die Webhook-URL aus Discord einfügen (siehe Anleitung)
+const RAENGE = ["Moderator", "Supporter", "Teamleitung"];
+const EXTRA_FRAGEN = [
+  "Wie bist du auf MilanHD gekommen?",
+];
 
 const $ = id => document.getElementById(id);
 const say = t => { $("msg").textContent = t; $("msg").scrollIntoView({block:"nearest"}); };
-const ready = !URL_.includes("DEIN-") && window.supabase;
-const db = ready ? supabase.createClient(URL_, KEY) : null;
-if (!ready) say("Noch nicht verbunden: Trage in index.html deine Supabase-Daten ein.");
-let apps = [];
+const SPEICHER = "milanhd-bewerbungen";
+let apps = [], eingeloggt = false;
+try { eingeloggt = sessionStorage.getItem("login") === "1"; } catch (e) {}
+function laden(){ try { apps = JSON.parse(localStorage.getItem(SPEICHER)) || []; } catch (e) { apps = []; } }
+function sichern(){ try { localStorage.setItem(SPEICHER, JSON.stringify(apps)); } catch (e) {} }
 
-function show(team){ $("form").hidden = team; $("team").hidden = !team; if (team && db) load(); }
+document.querySelector('[name=rang]').replaceChildren(...RAENGE.map(r => new Option(r)));
+EXTRA_FRAGEN.forEach((frage, i) => {
+  const l = document.createElement("label"), t = document.createElement("textarea");
+  l.textContent = frage; t.name = "extra" + i; t.rows = 3; t.maxLength = 1000; t.required = true;
+  l.append(t); document.querySelector(".hp").before(l);
+});
+
+function show(team){ $("form").hidden = team; $("team").hidden = !team; if (team) ansicht(); }
+function ansicht(){ $("login").hidden = eingeloggt; $("dash").hidden = !eingeloggt; if (eingeloggt) { laden(); render(); } }
 $("tabForm").onclick = () => show(false);
 $("tabTeam").onclick = () => show(true);
 
+$("login").onsubmit = e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = String(f.get("user")).trim().toLowerCase();
+  if (!ADMIN_NAMEN.some(n => n.toLowerCase() === name) || f.get("pw") !== ADMIN_PASSWORT)
+    return say("Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.");
+  eingeloggt = true; try { sessionStorage.setItem("login", "1"); } catch (x) {}
+  e.target.reset(); say("Angemeldet."); ansicht();
+};
+$("logout").onclick = () => { eingeloggt = false; try { sessionStorage.removeItem("login"); } catch (x) {} say(""); ansicht(); };
+
 $("form").onsubmit = async e => {
   e.preventDefault();
-  if (!db) return say("Absenden geht erst, wenn Supabase eingetragen ist.");
   const d = Object.fromEntries(new FormData(e.target));
   if (d.website) return; // Spam-Falle
   delete d.website;
-  const btn = e.submitter; btn.disabled = true;
-  const {error} = await db.from("bewerbungen").insert(d);
-  btn.disabled = false;
-  if (error) return say(error.code === "23505" ? "Du hast schon eine offene Bewerbung." : "Senden fehlgeschlagen. Bitte versuche es erneut.");
-  e.target.reset(); say("Bewerbung abgesendet. Das Team meldet sich auf Discord bei dir.");
+  d.extra = {};
+  EXTRA_FRAGEN.forEach((frage, i) => { d.extra[frage] = d["extra" + i]; delete d["extra" + i]; });
+  laden();
+  if (apps.some(a => a.discord.toLowerCase() === d.discord.toLowerCase() && ["Neu","Offen"].includes(a.status)))
+    return say("Du hast schon eine offene Bewerbung.");
+  apps.unshift({id: Date.now(), created_at: new Date().toISOString(), status: "Neu", ...d}); sichern();
+  let text = "Bewerbung gespeichert. Hinweis: Der Discord-Webhook ist noch nicht eingetragen, das Team erhält sie noch nicht.";
+  if (DISCORD_WEBHOOK) {
+    const feld = (name, wert) => ({name, value: String(wert).slice(0, 1000) || "-"});
+    const fields = [feld("Roblox", d.roblox), feld("Alter", d.alter_jahre), feld("Land", d.land), feld("Rang", d.rang),
+      feld("Auf dem Server seit", d.dauer), feld("Stunden/Woche", d.stunden), feld("Erfahrung", d.erfahrung),
+      feld("Motivation", d.motivation), feld("Bei Beleidigung", d.szenario), feld("Warum du?", d.warum),
+      ...Object.entries(d.extra).map(([k, v]) => feld(k, v))];
+    try {
+      const r = await fetch(DISCORD_WEBHOOK, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({allowed_mentions: {parse: []}, embeds: [{title: "Neue Bewerbung: " + d.discord, color: 0xe5192f, fields}]})});
+      text = r.ok ? "Bewerbung abgesendet. Das Team meldet sich auf Discord bei dir." : "Senden an Discord fehlgeschlagen. Bitte versuche es später erneut.";
+    } catch (x) { text = "Senden an Discord fehlgeschlagen. Bitte versuche es später erneut."; }
+  }
+  e.target.reset(); say(text);
 };
-
-$("login").onsubmit = async e => {
-  e.preventDefault();
-  if (!db) return;
-  const f = new FormData(e.target);
-  const {error} = await db.auth.signInWithPassword({email:f.get("email"), password:f.get("pw")});
-  if (error) return say("Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.");
-  e.target.reset(); say(""); load();
-};
-$("logout").onclick = async () => { await db.auth.signOut(); apps = []; $("list").replaceChildren(); load(); };
-
-async function load(){
-  const {data:{session}} = await db.auth.getSession();
-  $("login").hidden = !!session; $("dash").hidden = !session;
-  if (!session) return;
-  const {data, error} = await db.from("bewerbungen").select("*").order("created_at",{ascending:false});
-  if (error) return say("Bewerbungen konnten nicht geladen werden.");
-  apps = data; render();
-}
 
 function el(tag, text){ const x = document.createElement(tag); if (text !== undefined) x.textContent = text; return x; }
 function render(){
   const q = $("search").value.toLowerCase();
-  const hits = apps.filter(a => (a.roblox+" "+a.discord+" "+a.status).toLowerCase().includes(q));
+  const hits = apps.filter(a => (a.roblox + " " + a.discord + " " + a.status).toLowerCase().includes(q));
   $("list").replaceChildren(...hits.map(a => {
     const card = el("article"); card.className = "app";
     card.append(el("h3", `${a.discord} (${a.rang}) – ${a.status}`));
     const info = el("p", `Roblox: ${a.roblox} | Alter: ${a.alter_jahre} | ${a.land} | ${a.stunden} Std./Woche | Auf dem Server: ${a.dauer} | ${new Date(a.created_at).toLocaleDateString("de-DE")}`);
     info.className = "mut"; card.append(info);
-    const det = el("details"); det.append(el("summary","Antworten lesen"));
-    for (const [k,t] of [["erfahrung","Erfahrung"],["motivation","Motivation"],["szenario","Bei Beleidigung"],["warum","Warum du?"]])
-      det.append(el("strong",t), el("p",a[k]));
+    const det = el("details"); det.append(el("summary", "Antworten lesen"));
+    for (const [k, t] of [["erfahrung","Erfahrung"],["motivation","Motivation"],["szenario","Bei Beleidigung"],["warum","Warum du?"]])
+      det.append(el("strong", t), el("p", a[k]));
+    for (const [frage, antwort] of Object.entries(a.extra || {})) det.append(el("strong", frage), el("p", antwort));
     card.append(det);
     const row = el("nav");
     for (const s of ["Offen","Angenommen","Abgelehnt","Archiviert"]) {
       const b = el("button", s); b.className = a.status === s ? "" : "alt";
-      b.onclick = async () => {
-        const {error} = await db.from("bewerbungen").update({status:s}).eq("id",a.id);
-        if (error) return say("Status konnte nicht geändert werden.");
-        load();
-      };
+      b.onclick = () => { a.status = s; sichern(); render(); };
       row.append(b);
     }
     card.append(row); return card;
   }));
-  if (!hits.length) $("list").append(el("p", apps.length ? "Kein Treffer." : "Noch keine Bewerbungen. Teile den Link im Discord."));
+  if (!hits.length) $("list").append(el("p", "Noch keine Bewerbungen auf diesem Gerät. Alle Bewerbungen findest du im Discord-Kanal."));
 }
 $("search").oninput = render;
 </script>
