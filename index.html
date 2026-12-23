@@ -3,70 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>MilanHD – Wartungsarbeiten</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<title>MilanHD Team – Bewerbung</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0c0a0b;--card:#17131a;--line:#342b33;--txt:#f7f3f4;--mut:#b3a7ad;--red:#e5192f}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0,#3a0d14 0,var(--bg) 60%);color:var(--txt);font:16px/1.6 Manrope,system-ui,sans-serif;text-align:center}
-.card{max-width:560px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:40px 24px;box-shadow:0 20px 60px #0008}
-.gear{width:84px;height:84px;margin:0 auto 12px;animation:spin 8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.tag{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:.8rem;letter-spacing:.12em;padding:4px 12px;border-radius:99px}
-h1{font:700 clamp(1.6rem,6vw,2.4rem)/1.15 Unbounded,sans-serif;margin:16px 0 10px}
-p{color:var(--mut);margin:0 0 8px}
-.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:26px 0 6px}
-.bar i{display:block;height:100%;width:40%;background:var(--red);border-radius:99px;animation:slide 2s ease-in-out infinite alternate}
-@keyframes slide{from{margin-left:0}to{margin-left:60%}}
-#count{display:none;gap:10px;justify-content:center;margin-top:22px}
-#count div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:68px}
-#count b{display:block;font:700 1.5rem Unbounded,sans-serif}
-#count span{font-size:.75rem;color:var(--mut)}
-a{color:#fff;font-weight:600}
-@media (prefers-reduced-motion:reduce){.gear,.bar i{animation:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Manrope,system-ui,sans-serif}
+header{background:var(--red);color:#fff;padding:48px 20px 70px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+.wrap{max-width:760px;margin:auto}
+h1{font:700 clamp(2rem,7vw,3.6rem)/1.1 Unbounded,sans-serif;margin:24px 0 8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+main{padding:24px 20px 60px}
+form,.app,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.grid{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label{display:block;font-weight:600;margin-bottom:14px}
+input,select,textarea{width:100%;margin-top:6px;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button{background:var(--red);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:800 1rem Manrope,sans-serif;cursor:pointer}
+button.alt{background:#000;border:1px solid #fff5}
+.app h3{margin:0}.app p{white-space:pre-wrap;margin:4px 0 12px;overflow-wrap:anywhere}
+.mut{color:var(--mut)}.hp{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
-<main class="card">
-  <svg class="gear" viewBox="0 0 24 24" fill="none" stroke="#e5192f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="3.2"/>
-    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>
-  </svg>
-  <span class="tag">WARTUNGSARBEITEN</span>
-  <h1>Wir sind bald für dich da</h1>
-  <p>Die Webseite von MilanHD wird gerade eingerichtet und muss noch aktiviert werden.</p>
-  <p>Schau bald wieder vorbei, es dauert nicht mehr lange.</p>
-  <div class="bar" role="img" aria-label="Arbeiten laufen"><i></i></div>
+<header><div class="wrap">
+<nav><button class="alt" id="tabForm">Bewerben</button><button class="alt" id="tabTeam">Team-Bereich</button></nav>
+<h1>Werde Teil vom MilanHD Team</h1>
+<div>Moderator, Supporter oder Teamleitung: Erzähl uns, wer du bist.</div>
+</div></header>
+<main class="wrap">
+<p id="msg" role="status"></p>
 
-  <div id="count" aria-live="off">
-    <div><b id="d">0</b><span>Tage</span></div>
-    <div><b id="h">0</b><span>Std.</span></div>
-    <div><b id="m">0</b><span>Min.</span></div>
-    <div><b id="s">0</b><span>Sek.</span></div>
-  </div>
+<form id="form">
+<div class="grid">
+<label>Roblox-Name<input name="roblox" required maxlength="40"></label>
+<label>Discord-Name<input name="discord" required maxlength="40"></label>
+<label>Alter<input name="alter_jahre" type="number" min="10" max="99" required></label>
+<label>Zeitzone / Land<input name="land" required maxlength="60"></label>
+<label>Gewünschter Rang<select name="rang"><option>Moderator</option><option>Supporter</option><option>Teamleitung</option></select></label>
+<label>Wie lange bist du auf dem Server?<input name="dauer" required maxlength="60"></label>
+<label>Stunden pro Woche<input name="stunden" type="number" min="1" max="100" required></label>
+</div>
+<label>Deine Erfahrung als Moderator<textarea name="erfahrung" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum möchtest du ins Team?<textarea name="motivation" rows="4" maxlength="1500" required></textarea></label>
+<label>Jemand beleidigt andere. Was tust du?<textarea name="szenario" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum gerade du?<textarea name="warum" rows="3" maxlength="1500" required></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<label><input type="checkbox" required>Meine Angaben dürfen für die Bewerbung gespeichert und vom Team gelesen werden.</label>
+<button>Bewerbung absenden</button>
+</form>
 
-  <p style="margin-top:26px" id="dc" hidden>Neuigkeiten gibt es auf unserem <a id="dl" href="#">Discord</a>.</p>
+<section id="team" hidden>
+<form id="login" class="box">
+<label>Benutzername<input name="user" autocomplete="username" required></label>
+<label>Passwort<input name="pw" type="password" required></label>
+<button>Anmelden</button>
+</form>
+<div id="dash" hidden>
+<div class="box"><label>Suche nach Name oder Status<input id="search"></label><button class="alt" id="logout">Abmelden</button></div>
+<div id="list"></div>
+</div>
+</section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ===== EINSTELLUNGEN =====
-const FERTIG_AM = "";   // optional, z. B. "2027-01-11T18:00:00" (leer = kein Countdown)
-const DISCORD_LINK = ""; // optional, z. B. "https://discord.gg/DEINCODE"
+// ===== EINSTELLUNGEN: hier darfst du ändern =====
+const ADMIN_NAMEN = ["MilaHD-Teamverwaltung", "MilanHD-Teamverwaltung"]; // erlaubte Benutzernamen (Groß/Klein egal)
+const ADMIN_EMAIL = "milanhdcutter1@gmail.com"; // das Supabase-Konto hinter dem Benutzernamen
+const RAENGE = ["Moderator", "Supporter", "Teamleitung"]; // Rang hinzufügen: , "Neuer Rang"
+const EXTRA_FRAGEN = [
+  "Wie bist du auf MilanHD gekommen?", // neue Frage: neue Zeile in "..." mit Komma
+];
+const DISCORD_WEBHOOK = ""; // optional: neue Bewerbungen zusätzlich in einen Discord-Kanal posten
+// Das Passwort gehört NICHT hier rein, sondern nur in Supabase.
 
-if (DISCORD_LINK.startsWith("https://")) { document.getElementById("dl").href = DISCORD_LINK; document.getElementById("dc").hidden = false; }
-const ziel = FERTIG_AM ? new Date(FERTIG_AM).getTime() : NaN;
-if (!isNaN(ziel)) {
-  const box = document.getElementById("count"); box.style.display = "flex";
-  const tick = () => {
-    const t = Math.max(0, ziel - Date.now());
-    document.getElementById("d").textContent = Math.floor(t / 864e5);
-    document.getElementById("h").textContent = Math.floor(t % 864e5 / 36e5);
-    document.getElementById("m").textContent = Math.floor(t % 36e5 / 6e4);
-    document.getElementById("s").textContent = Math.floor(t % 6e4 / 1e3);
-  };
-  tick(); setInterval(tick, 1000);
+// HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings → API)
+const URL_ = "https://aqamlzabovlwvfxqjoyq.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxYW1semFib3Zsd3ZmeHFqb3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODc4MTEsImV4cCI6MjExMzM2MzgxMX0.izP28uRfss3aDg3orwmvTBPzJ_oPCIkt9Nv2fYb6Sok"; // öffentlicher anon-Key, darf im Code stehen
+
+const $ = id => document.getElementById(id);
+const say = t => { $("msg").textContent = t; $("msg").scrollIntoView({block:"nearest"}); };
+const ready = !URL_.includes("DEIN-") && window.supabase;
+const db = ready ? supabase.createClient(URL_, KEY) : null;
+if (!ready) say("Noch nicht verbunden: Trage in index.html deine Supabase-Daten ein.");
+let apps = [];
+
+document.querySelector('[name=rang]').replaceChildren(...RAENGE.map(r => new Option(r)));
+EXTRA_FRAGEN.forEach((frage, i) => {
+  const l = document.createElement("label"), t = document.createElement("textarea");
+  l.textContent = frage; t.name = "extra" + i; t.rows = 3; t.maxLength = 1000; t.required = true;
+  l.append(t); document.querySelector(".hp").before(l);
+});
+
+function benachrichtige(d){
+  if (!DISCORD_WEBHOOK) return;
+  const f = (name, wert) => ({name, value: String(wert).slice(0, 1000) || "-"});
+  const fields = [f("Roblox", d.roblox), f("Rang", d.rang), f("Alter", d.alter_jahre), f("Land", d.land)];
+  fetch(DISCORD_WEBHOOK, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({allowed_mentions:{parse:[]}, embeds:[{title:"Neue Bewerbung: " + d.discord, description:"Alle Antworten stehen im Team-Bereich der Webseite.", color:0xe5192f, fields}]})}).catch(() => {});
 }
+setInterval(() => { if (db && !$("dash").hidden) load(); }, 30000); // Liste aktualisiert sich selbst
+
+function show(team){ $("form").hidden = team; $("team").hidden = !team; if (team && db) load(); }
+$("tabForm").onclick = () => show(false);
+$("tabTeam").onclick = () => show(true);
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return say("Absenden geht erst, wenn Supabase eingetragen ist.");
+  const d = Object.fromEntries(new FormData(e.target));
+  if (d.website) return; // Spam-Falle
+  delete d.website;
+  d.extra = {};
+  EXTRA_FRAGEN.forEach((frage, i) => { d.extra[frage] = d["extra" + i]; delete d["extra" + i]; });
+  const btn = e.submitter; btn.disabled = true;
+  const {error} = await db.from("team_bewerbungen").insert(d);
+  btn.disabled = false;
+  if (error) return say(error.code === "23505" ? "Du hast schon eine offene Bewerbung." : "Senden fehlgeschlagen. Bitte versuche es erneut.");
+  benachrichtige(d);
+  e.target.reset(); say("Bewerbung abgesendet. Das Team meldet sich auf Discord bei dir.");
+};
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return;
+  const f = new FormData(e.target);
+  const name = String(f.get("user")).trim().toLowerCase();
+  if (!ADMIN_NAMEN.some(n => n.toLowerCase() === name)) return say("Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.");
+  const {error} = await db.auth.signInWithPassword({email:ADMIN_EMAIL, password:f.get("pw")});
+  if (error) return say("Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.");
+  e.target.reset(); say(""); load();
+};
+$("logout").onclick = async () => { await db.auth.signOut(); apps = []; $("list").replaceChildren(); load(); };
+
+async function load(){
+  const {data:{session}} = await db.auth.getSession();
+  $("login").hidden = !!session; $("dash").hidden = !session;
+  if (!session) return;
+  const {data, error} = await db.from("team_bewerbungen").select("*").order("created_at",{ascending:false});
+  if (error) return say("Bewerbungen konnten nicht geladen werden.");
+  apps = data; render();
+}
+
+function el(tag, text){ const x = document.createElement(tag); if (text !== undefined) x.textContent = text; return x; }
+function render(){
+  const q = $("search").value.toLowerCase();
+  const hits = apps.filter(a => (a.roblox+" "+a.discord+" "+a.status).toLowerCase().includes(q));
+  $("list").replaceChildren(...hits.map(a => {
+    const card = el("article"); card.className = "app";
+    card.append(el("h3", `${a.discord} (${a.rang}) – ${a.status}`));
+    const info = el("p", `Roblox: ${a.roblox} | Alter: ${a.alter_jahre} | ${a.land} | ${a.stunden} Std./Woche | Auf dem Server: ${a.dauer} | ${new Date(a.created_at).toLocaleDateString("de-DE")}`);
+    info.className = "mut"; card.append(info);
+    const det = el("details"); det.append(el("summary","Antworten lesen"));
+    for (const [k,t] of [["erfahrung","Erfahrung"],["motivation","Motivation"],["szenario","Bei Beleidigung"],["warum","Warum du?"]])
+      det.append(el("strong",t), el("p",a[k]));
+    for (const [frage, antwort] of Object.entries(a.extra || {}))
+      det.append(el("strong", frage), el("p", antwort));
+    card.append(det);
+    const row = el("nav");
+    for (const s of ["Offen","Angenommen","Abgelehnt","Archiviert"]) {
+      const b = el("button", s); b.className = a.status === s ? "" : "alt";
+      b.onclick = async () => {
+        const {error} = await db.from("team_bewerbungen").update({status:s}).eq("id",a.id);
+        if (error) return say("Status konnte nicht geändert werden.");
+        load();
+      };
+      row.append(b);
+    }
+    card.append(row); return card;
+  }));
+  if (!hits.length) $("list").append(el("p", apps.length ? "Kein Treffer." : "Noch keine Bewerbungen. Teile den Link im Discord."));
+}
+$("search").oninput = render;
 </script>
 </body>
 </html>
