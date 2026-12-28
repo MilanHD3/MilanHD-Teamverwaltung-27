@@ -2,48 +2,259 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MilanHD – Wartungsarbeiten</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@400;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MilanHD HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--red:#ff2745;--gold:#ffc53d}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:30px 0;text-align:center;overflow-x:hidden;color:#fdf6f8;font:16px/1.6 Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 50% -10%,#6e0a2a,transparent 60%),#09050a}
+:root{box-sizing:border-box;color-scheme:dark;--bg:#060a14;--card:#0e1626d9;--line:#24344f;--txt:#eef6ff;--mut:#9fb0c8;--red:#4cb8f5;--gold:#a9e4ff;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#0b3268,transparent 60%),var(--bg);color:var(--txt);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden;min-height:100vh}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.wrap{max-width:980px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font:900 1.2rem Unbounded,sans-serif}
-.gears{position:relative;width:170px;height:130px;margin:auto}
-.gears span{position:absolute;line-height:1;color:var(--red);filter:drop-shadow(0 0 16px var(--red));animation:spin 8s linear infinite}
-.gears span:first-child{font-size:110px;left:0;top:0}
-.gears span:last-child{font-size:66px;right:0;bottom:0;color:var(--gold);animation-direction:reverse;animation-duration:5s}
-@keyframes spin{to{transform:rotate(360deg)}}
-h1{margin:0;padding:0 14px;font:900 clamp(2rem,8.5vw,6rem)/1.05 Unbounded,sans-serif}
+a{color:var(--txt);text-decoration:none;font-weight:800;margin-right:14px}
+button{font:800 .95rem Manrope,sans-serif;background:var(--red);color:#04101f;border:1px solid var(--red);border-radius:99px;padding:11px 22px;cursor:pointer}
+button:hover{box-shadow:0 0 28px var(--red)}button.alt{background:transparent;border-color:var(--line);color:var(--txt)}
+h1{font:900 clamp(2.4rem,11vw,7rem)/.98 Unbounded,sans-serif;margin:8vh 0 16px;text-align:center}
 h1 span{display:block;color:transparent;-webkit-text-stroke:2px var(--red);filter:drop-shadow(0 0 18px var(--red))}
-p{margin:0;padding:0 20px;color:#bda9b3}
-.load{width:min(420px,85vw);height:12px;margin:auto;border-radius:99px;background:#2a1622;overflow:hidden}
-.load i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold));animation:move 1.8s ease-in-out infinite}
-@keyframes move{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-.tape{background:var(--gold);color:#1a0b00;font:900 1.1rem Unbounded,sans-serif;white-space:nowrap;overflow:hidden;padding:12px 0;transform:rotate(-3deg) scale(1.06)}
-.tape div{display:inline-block;animation:run 18s linear infinite}
-@keyframes run{to{transform:translateX(-50%)}}
-button{margin:auto;font:800 1rem Manrope,sans-serif;color:#fff;background:var(--red);border:0;border-radius:99px;padding:12px 26px;cursor:pointer}
-button:hover{box-shadow:0 0 28px var(--red)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+h2{font:600 1.5rem Unbounded,sans-serif;margin:70px 0 18px}
+.c{text-align:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.time b{display:block;font:900 2.4rem Unbounded,sans-serif;color:var(--gold)}
+label{display:block;font-weight:600;margin-bottom:12px}
+input,textarea,select{width:100%;margin-top:5px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit}
+.tape{background:var(--gold);color:#1a0b00;font:900 1.1rem Unbounded,sans-serif;white-space:nowrap;overflow:hidden;padding:12px 0;transform:rotate(-3deg) scale(1.06);margin:36px 0}
+.tape div{display:inline-block;animation:run 18s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+#gate{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+dialog{background:#0c1322;color:var(--txt);border:1px solid var(--line);border-radius:22px;width:min(760px,96vw);max-height:90vh;padding:24px}
+dialog::backdrop{background:#000c;backdrop-filter:blur(8px)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.mut{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.tape div{animation:none}}
+#prog{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:4px;width:0;background:var(--gold);z-index:5;box-shadow:0 0 12px var(--gold)}
+.box{transition:transform .2s,border-color .2s}.grid .box:hover{transform:translateY(-6px);border-color:var(--red)}
+details{margin-bottom:10px}summary{cursor:pointer;font-weight:800}
+.line{border-left:3px solid var(--red);padding-left:20px}.line p{margin:0 0 18px}.line b{color:var(--gold)}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0;text-align:center;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#eef6ff;color:#06101f;font-weight:800;padding:12px 20px;border-radius:14px;margin:0;z-index:9}#toast:empty{display:none}
+.av{width:64px;height:64px;border-radius:18px;object-fit:cover}.feedimg{width:100%;border-radius:12px}
+#load{width:44px;height:44px;margin:45vh auto;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="load" role="status" aria-label="Lädt"></div>
+
+<section id="gate" hidden>
+<div class="wrap c">
 <div class="logo">MilanHD</div>
-<div class="gears" aria-hidden="true"><span>⚙︎</span><span>⚙︎</span></div>
-<h1>Wartungs<span>arbeiten</span></h1>
-<p>Wir schrauben gerade an der Seite. Gleich sind wir noch besser zurück.</p>
-<div class="load" aria-hidden="true"><i></i></div>
+<h1>Mod-Bewerbungen<span>geschlossen</span></h1>
+<p class="mut">Zurzeit nehmen wir keine Bewerbungen an. Schau bald wieder vorbei.</p>
+</div>
 <div class="tape" aria-hidden="true"><div id="tp"></div></div>
-<button onclick="location.reload()">Neu laden</button>
+<div class="c"><button class="open-ban">Entbannungsantrag</button> <button class="alt open-admin">Team-Anmeldung</button></div>
+</section>
+
+<div id="site" class="wrap" hidden>
+<header><span class="logo">MilanHD</span><nav><a href="#news">News</a><a href="#team-s">Team</a><a href="#rules">Regeln</a><a href="#faq">FAQ</a><button class="alt open-ban">Entbannung</button><a href="#apply">Bewerben</a><button class="alt open-admin">Admin</button></nav></header>
+<div class="c">
+<h1>MilanHD<span>Community</span></h1>
+<p class="mut">Unsere Zentrale für News, Team und Bewerbungen.</p>
+<button id="go">Jetzt als Mod bewerben</button>
+</div>
+<h2 id="news">Road to 200K XP startet in</h2>
+<div class="grid c time" id="count"></div>
+<h2>Neuigkeiten</h2>
+<div class="grid" id="feed"></div>
+<h2>Fahrplan</h2>
+<div class="line"><p><b>Jetzt</b><br>Mod-Bewerbungsphase</p><p><b>11.01.2027</b><br>Start der Notruf-Hamburg-Challenge, Road to 200K XP</p><p><b>01.03.2027</b><br>Ende der Challenge</p></div>
+<h2 id="team-s">Das Team</h2>
+<div class="grid c" id="members"></div>
+<h2 id="rules">Regeln</h2>
+<div class="box">Sei respektvoll. Kein Spam. Höre auf das Team.</div>
+<h2>So läuft die Bewerbung</h2>
+<div class="box"><p><b>Voraussetzungen:</b> mindestens 13 Jahre, Discord-Konto, Zeit für das Team.</p><p><b>Ablauf:</b> Formular absenden, Prüfung durch das Team, Ergebnis über die Statusabfrage.</p><p><b>Erwartungen:</b> respektvoll, zuverlässig, Regeln vorleben.</p><p><b>Kontakt:</b> Melde dich auf unserem Discord beim Team.</p></div>
+<h2 id="faq">Häufige Fragen</h2>
+<div class="box"><details><summary>Wie werde ich Mod?</summary>Fülle das Formular unten aus. Das Team prüft deine Bewerbung.</details><details><summary>Wie erfahre ich das Ergebnis?</summary>Gib bei „Bewerbungsstatus“ deinen Discord-Namen ein.</details><details><summary>Kann ich mich mehrmals bewerben?</summary>Nein, pro Person nur eine offene Bewerbung.</details></div>
+<h2>Bewerbungsstatus</h2>
+<form id="check" class="box"><label>Dein Discord-Name<input id="cn" required></label><button class="alt">Status prüfen</button> <b id="cr" role="status"></b></form>
+<h2 id="apply">Bewerbung</h2>
+<form id="form" class="box">
+<label>Roblox-Name<input name="roblox" required maxlength="40"></label>
+<label>Discord-Name<input name="discord" required maxlength="40"></label>
+<label>Alter<input name="alter_jahre" required type="number" min="13" max="99"></label>
+<label>Zeitzone / Land<input name="land" required maxlength="60"></label>
+<label>Rang<select name="rang"><option>Moderator</option><option>Supporter</option><option>Teamleitung</option></select></label>
+<label>Wie lange bist du auf dem Server?<input name="dauer" required maxlength="60"></label>
+<label>Stunden pro Woche<input name="stunden" required type="number" min="1" max="100"></label>
+<label>Deine Erfahrung als Moderator<textarea name="erfahrung" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum möchtest du ins Team?<textarea name="motivation" rows="3" maxlength="1500" required></textarea></label>
+<label>Jemand beleidigt andere. Was tust du?<textarea name="szenario" rows="3" maxlength="1500" required></textarea></label>
+<label>Warum gerade du?<textarea name="warum" rows="3" maxlength="1500" required></textarea></label>
+<label><input type="checkbox" required style="width:auto"> Meine Angaben dürfen gespeichert und vom Team gelesen werden.</label>
+<button id="send">Absenden</button> <span id="ok" role="status"></span>
+</form>
+<footer><b class="logo">MilanHD</b><p>Community-Zentrale · </p><details><summary>Impressum</summary>[Name, Anschrift, E-Mail eintragen]</details><details><summary>Datenschutz</summary>[Welche Daten, wozu, wie lange, Kontakt zum Löschen]</details><button class="alt" id="up">Nach oben</button></footer>
+<div id="prog"></div>
+</div>
+
+<section id="unban" class="wrap" hidden>
+<div class="c"><div class="logo">MilanHD</div><h1>Entbannungs<span>antrag</span></h1></div>
+<form id="ban" class="box"><label>Deine Discord-User-ID (nur Zahlen)<input name="user_id" required inputmode="numeric" pattern="[0-9]{17,20}" title="17 bis 20 Ziffern, kein Benutzername" maxlength="20"></label>
+<details><summary>Wo finde ich meine User-ID?</summary>Discord: Einstellungen, Erweitert, Entwicklermodus einschalten. Dann auf deinen Namen rechtsklicken (Handy: Profil öffnen, drei Punkte) und „User-ID kopieren“ wählen.</details>
+<label>Wann und warum wurdest du gebannt?<textarea name="grund" rows="3" required maxlength="1000"></textarea></label>
+<label>Warum sollen wir dich entbannen?<textarea name="begruendung" rows="4" required maxlength="1500"></textarea></label>
+<label><input type="checkbox" required style="width:auto"> Meine Angaben dürfen gespeichert und vom Team gelesen werden.</label>
+<button>Antrag absenden</button> <b id="bok" role="status"></b></form>
+<form id="bcheck" class="box" style="margin-top:14px"><label>Status prüfen mit deiner User-ID<input id="bid" required pattern="[0-9]{17,20}"></label><button class="alt">Prüfen</button> <b id="bres" role="status"></b></form>
+<p class="c"><button class="alt" id="home">Zur Startseite</button></p>
+</section>
+
+<dialog id="pop"><h3>Entbannungsanträge</h3><p>Mit diesem Link kommst du direkt zum Antrag:</p><input id="link" readonly aria-label="Link">
+<p id="copied" role="status"></p><div class="row"><button id="copy">Link kopieren</button><button class="alt" id="goban">Zum Antrag</button><button class="alt" id="popx">Schließen</button></div></dialog>
+
+<dialog id="dlg">
+<form id="login">
+<h3>Admin-Anmeldung</h3>
+
+<label>Benutzername<input id="u" required autocomplete="off"></label>
+<label>Passwort<input id="p" type="password" required></label>
+<p id="err" role="alert"></p>
+<div class="row"><button>Anmelden</button><button type="button" class="alt x">Schließen</button></div>
+</form>
+<div id="panel" hidden>
+<h3 id="hi"></h3>
+<p id="state"></p>
+<button id="toggle"></button>
+<h3>Dashboard</h3><div class="grid c" id="stats"></div><p class="mut" id="sys"></p><h3>Neueste Bewerbungen</h3><div id="recent"></div>
+<h3>Bewerbungen</h3><label>Suche (Name oder Rolle)<input id="q"></label><label>Status<select id="fs"><option value="">Alle ohne Archiv</option><option>Offen</option><option>In Bearbeitung</option><option>Angenommen</option><option>Abgelehnt</option><option>Archiviert</option></select></label><div id="list"></div>
+<h3>Entbannungsanträge</h3><div id="bans"></div>
+<details class="box"><summary>News erstellen oder bearbeiten</summary><form id="post"><input type="hidden" name="id"><label>Titel<input name="titel" required maxlength="60"></label><label>Beschreibung<textarea name="text" required maxlength="300"></textarea></label><label>Bild-Link (optional, https)<input name="bild" type="url" pattern="https://.*"></label><button>Speichern</button> <button type="reset" class="alt">Neu</button></form></details>
+<details class="box"><summary>Teammitglied hinzufügen oder bearbeiten</summary><form id="member"><input type="hidden" name="id"><label>Discord-Name<input name="discord" required maxlength="40"></label><label>Teamrolle<input name="rolle" required maxlength="40"></label><label>Aufgabenbereich<input name="bereich" maxlength="80"></label><label>Eintrittsdatum<input name="eintritt" type="date"></label><label>Status<select name="status"><option>Aktiv</option><option>Inaktiv</option><option>Beurlaubt</option></select></label><label>Profilbild-Link (https)<input name="bild" type="url" pattern="https://.*"></label><button>Speichern</button> <button type="reset" class="alt">Neu</button></form></details>
+<div class="row" style="margin-top:16px"><button class="alt" id="out">Abmelden</button><button class="alt x">Schließen</button></div>
+</div>
+<p id="toast" role="status"></p>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-document.getElementById('tp').textContent='WARTUNGSARBEITEN ✦ '.repeat(20);
-const c=document.getElementById('cv'),x=c.getContext('2d'),P=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*2+.5]);
+// ===== EINSTELLUNGEN =====
+const WARTUNG = false; // true = Besucher sehen wartung.html (Admins: #team anhängen)
+const ADMINS = { // benutzername (klein) : E-Mail des Supabase-Kontos. KEINE Passwörter!
+  "milahd-teamverwaltung": "milanhdcutter1@gmail.com",
+  "milanhd-teamverwaltung": "milanhdcutter1@gmail.com",
+};
+const db = supabase.createClient("https://aqamlzabovlwvfxqjoyq.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxYW1semFib3Zsd3ZmeHFqb3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODc4MTEsImV4cCI6MjExMzM2MzgxMX0.izP28uRfss3aDg3orwmvTBPzJ_oPCIkt9Nv2fYb6Sok");
+if (WARTUNG && location.hash !== "#team") location.replace("wartung.html");
+
+const $=id=>document.getElementById(id);
+function el(t,s){const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e}
+let open=false,me=false,news=[],apps=[],bans=[],team=[],notes={},timer;
+const offen=new Set();
+function say(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',4000)}
+const datum=d=>d?new Date(d).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'';
+function bild(src,cls){const i=el('img');i.src=src;i.alt='';i.className=cls;return i}
+function fuelle(id,o){const f=$(id);for(const x of f.elements)if(x.name)x.value=o[x.name]??'';f.closest('details').open=true;f.scrollIntoView()}
+function weg(tab,id){if(confirm('Wirklich löschen?'))tue(db.from(tab).delete().eq('id',id))}
+
+async function refresh(){
+  const s=await db.from('hq_einstellungen').select('offen').single();
+  $('load').hidden=true;
+  if(s.error){$('gate').hidden=false;$('gate').querySelector('p').textContent='Die Seite ist gerade nicht erreichbar.';return}
+  open=s.data.offen;
+  const {data:{session}}=await db.auth.getSession();
+  me=!!session&&(await db.rpc('hq_ist_admin')).data===true;
+  news=(await db.from('hq_news').select('*').order('id',{ascending:false})).data||[];
+  apps=me?(await db.from('team_bewerbungen').select('*').order('created_at',{ascending:false})).data||[]:[];
+  team=(await db.from('hq_team').select('*').order('id')).data||[];
+  bans=me?(await db.from('hq_entbannungen').select('*').order('created_at',{ascending:false})).data||[]:[];
+  notes={};if(me)for(const n of (await db.from('hq_notizen').select('*')).data||[])notes[n.bewerbung]=n.text;
+  render();
+}
+function knopf(text,cls,fn){const b=el('button',text);b.type='button';b.className=cls;b.onclick=fn;return b}
+async function tue(q){const {data,error}=await q.select();const ok=!error&&data.length>0;say(ok?'Gespeichert.':'Das hat nicht geklappt. Wurde upgrade.sql ausgeführt?');await refresh();return ok}
+function render(){
+  const u=location.hash==='#entbannung';$('unban').hidden=!u;
+  $('gate').hidden=open||u;$('site').hidden=!open||u;
+  $('login').hidden=me;$('panel').hidden=!me;
+  $('feed').replaceChildren(...news.map(n=>{const d=el('div');d.className='box';if(n.bild)d.append(bild(n.bild,'feedimg'));const p=el('p',n.text);p.className='mut';d.append(el('b',n.titel),p,el('small',datum(n.created_at)));
+    if(me){const r=el('div');r.className='row';r.append(knopf('Bearbeiten','alt',()=>{$('dlg').showModal();fuelle('post',n)}),knopf('Löschen','alt',()=>weg('hq_news',n.id)));d.append(r)}return d}));
+  $('members').replaceChildren(...team.map(m=>{const d=el('div');d.className='box';if(m.bild)d.append(bild(m.bild,'av'));d.append(el('p',m.discord),el('b',m.rolle),el('p',m.bereich||''));
+    if(me){const r=el('div');r.className='row';d.append(el('p',m.status+(m.eintritt?', seit '+new Date(m.eintritt).toLocaleDateString('de-DE'):'')));r.append(knopf('Bearbeiten','alt',()=>{$('dlg').showModal();fuelle('member',m)}),knopf('Entfernen','alt',()=>weg('hq_team',m.id)));d.append(r)}return d}));
+  if(!team.length)$('members').textContent='Das Team wird bald vorgestellt.';
+  if(!me)return;
+  $('hi').textContent='Admin-Dashboard';
+  $('state').textContent='Bewerbungsphase: '+(open?'OFFEN':'GESCHLOSSEN');
+  $('toggle').textContent=open?'Bewerbungsphase schließen':'Bewerbungsphase öffnen';
+  const zahl=s=>apps.filter(a=>a.status===s).length;
+  $('stats').replaceChildren(...[['Bewerbungen',apps.length],['Offen',zahl('Offen')],['Angenommen',zahl('Angenommen')],['Abgelehnt',zahl('Abgelehnt')],['Teamgröße',team.length]].map(([t,v])=>{const d=el('div',t+': '+v);d.className='box';return d}));
+  $('sys').textContent='Systemmeldung: '+(zahl('Offen')?zahl('Offen')+' Bewerbung(en) warten auf Prüfung.':'Keine offenen Bewerbungen.');
+  $('recent').replaceChildren(...apps.slice(0,3).map(a=>el('p',datum(a.created_at)+': '+a.discord+' als '+a.rang)));
+  liste();
+  $('bans').replaceChildren(...bans.map(b=>{const d=el('div');d.className='box';const r=el('div');r.className='row';
+    r.append(knopf('ID kopieren','alt',()=>kopiere(b.user_id).then(ok=>say(ok?'ID kopiert.':'Bitte ID von Hand kopieren.'))));
+    for(const s of ['Angenommen','Abgelehnt'])r.append(knopf(s,b.status===s?'':'alt',()=>tue(db.from('hq_entbannungen').update({status:s}).eq('id',b.id))));
+    d.append(el('b','User-ID: '+b.user_id),el('p',datum(b.created_at)+', '+b.status),el('p','Bann: '+b.grund),el('p','Begründung: '+b.begruendung),r);return d}));
+  if(!bans.length)$('bans').textContent='Keine Entbannungsanträge.';
+}
+function liste(){
+  const q=$('q').value.toLowerCase(),f=$('fs').value;
+  const hits=apps.filter(a=>(f?a.status===f:a.status!=='Archiviert')&&(a.discord+' '+a.roblox+' '+a.rang).toLowerCase().includes(q));
+  $('list').replaceChildren(...hits.map(a=>{const id=String(a.id),d=el('details');d.className='box';d.open=offen.has(id);d.ontoggle=()=>d.open?offen.add(id):offen.delete(id);
+    d.append(el('summary',a.discord+' ('+a.rang+'), '+a.status),el('p','Eingegangen: '+datum(a.created_at)));
+    for(const [k,t] of [['roblox','Roblox'],['alter_jahre','Alter'],['land','Land'],['dauer','Auf dem Server'],['stunden','Stunden/Woche'],['erfahrung','Erfahrung'],['motivation','Motivation'],['szenario','Bei Beleidigung'],['warum','Warum du?']])d.append(el('p',t+': '+a[k]));
+    const note=el('textarea');note.value=notes[id]||'';note.maxLength=1000;note.setAttribute('aria-label','Interne Notiz');note.placeholder='Interne Notiz';
+    const row=el('div');row.className='row';
+    row.append(knopf('Notiz speichern','alt',()=>tue(db.from('hq_notizen').upsert({bewerbung:id,text:note.value}))));
+    for(const s of ['Offen','In Bearbeitung','Angenommen','Abgelehnt','Archiviert'])row.append(knopf(s,a.status===s?'':'alt',()=>tue(db.from('team_bewerbungen').update({status:s}).eq('id',a.id))));
+    d.append(note,row);return d}));
+  if(!hits.length)$('list').textContent='Keine passenden Bewerbungen.';
+}
+const banLink='https://milanhd3.github.io/MilanHD-Teamverwaltung-27/#entbannung';
+const kopiere=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{return false}};
+document.querySelectorAll('.open-ban').forEach(b=>b.onclick=()=>{$('link').value=banLink;$('copied').textContent='';$('pop').showModal()});
+$('copy').onclick=async()=>{const ok=await kopiere(banLink);if(!ok)$('link').select();$('copied').textContent=ok?'Link kopiert!':'Bitte den markierten Link kopieren.'};
+$('popx').onclick=()=>$('pop').close();
+$('goban').onclick=()=>{$('pop').close();location.hash='entbannung'};
+$('home').onclick=()=>{location.hash=''};
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+$('ban').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('hq_entbannungen').insert(Object.fromEntries(new FormData(e.target)));
+  $('bok').textContent=!error?'Antrag abgesendet!':error.code==='23505'?'Für diese ID gibt es schon einen offenen Antrag.':'Senden fehlgeschlagen.';if(!error)e.target.reset()};
+$('bcheck').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.rpc('hq_entban_status',{uid:$('bid').value});
+  $('bres').textContent=error?'Abfrage fehlgeschlagen.':data?'Status: '+data:'Kein Antrag gefunden.'};
+$('q').oninput=liste;$('fs').onchange=liste;
+for(const [form,tab] of [['post','hq_news'],['member','hq_team']])$(form).onsubmit=async e=>{e.preventDefault();const f=e.target,o=Object.fromEntries(new FormData(f)),id=o.id;delete o.id;if(tab==='hq_team'&&!o.eintritt)o.eintritt=null;
+  if(await tue(id?db.from(tab).update(o).eq('id',id):db.from(tab).insert(o))){f.reset();f.elements.id.value=''}};
+for(const f of ['post','member'])$(f).onreset=()=>$(f).elements.id.value='';
+document.querySelectorAll('.open-admin').forEach(b=>b.onclick=()=>$('dlg').showModal());
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>$('dlg').close());
+$('login').onsubmit=async e=>{e.preventDefault();const u=$('u').value.trim().toLowerCase();
+  const fehler=!Object.hasOwn(ADMINS,u)||(await db.auth.signInWithPassword({email:ADMINS[u],password:$('p').value})).error;
+  $('err').textContent=fehler?'Benutzername oder Passwort ist falsch.':'';
+  if(!fehler){e.target.reset();refresh()}};
+$('out').onclick=async()=>{await db.auth.signOut();$('list').replaceChildren();refresh()};
+$('toggle').onclick=()=>tue(db.from('hq_einstellungen').update({offen:!open}).eq('id',1));
+$('form').onsubmit=async e=>{e.preventDefault();$('send').disabled=true;
+  const {error}=await db.from('team_bewerbungen').insert(Object.fromEntries(new FormData(e.target)));
+  $('send').disabled=false;
+  $('ok').textContent=!error?'Bewerbung abgesendet!':error.code==='23505'?'Du hast schon eine offene Bewerbung.':'Senden fehlgeschlagen. Ist die Phase noch offen?';
+  if(!error)e.target.reset()};
+$('check').onsubmit=async e=>{e.preventDefault();const {data,error}=await db.rpc('hq_status',{name:$('cn').value});
+  $('cr').textContent=error?'Abfrage fehlgeschlagen.':data?'Status: '+data:'Keine Bewerbung gefunden.'};
+$('go').onclick=()=>$('apply').scrollIntoView({behavior:'smooth'});
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.hash.slice(1)).scrollIntoView({behavior:'smooth'})});
+$('tp').textContent='GESCHLOSSEN ✦ '.repeat(24);
+function tick(){let s=Math.max(0,(new Date('2027-01-11T00:00:00+01:00')-Date.now())/1000|0);
+$('count').replaceChildren(...[['Tage',s/86400],['Stunden',s/3600%24],['Minuten',s/60%60],['Sekunden',s%60]].map(([t,v])=>{const d=document.createElement('div');d.className='box';const b=document.createElement('b');b.textContent=v|0;d.append(b,t);return d}))}
+tick();setInterval(tick,1000);
+const c=$('cv'),x=c.getContext('2d'),P=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*2+.5]);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-(function draw(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#ff6a7d';for(const p of P){p[1]=(p[1]-p[2]/2500+1)%1;x.globalAlpha=p[2]/3;x.beginPath();x.arc(p[0]*c.width,p[1]*c.height,p[2],0,7);x.fill()}if(!still)requestAnimationFrame(draw)})();
+(function draw(){c.width=innerWidth;c.height=innerHeight;x.fillStyle='#a9e4ff';for(const p of P){p[1]=(p[1]-p[2]/2500+1)%1;x.globalAlpha=p[2]/3;x.beginPath();x.arc(p[0]*c.width,p[1]*c.height,p[2],0,7);x.fill()}if(!still)requestAnimationFrame(draw)})();
+$('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('scroll',()=>{$('prog').style.width=scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100+'%'});
+refresh();setInterval(()=>{if(!$("dlg").open)refresh()},30000);
+if(location.hash==="#team")$("dlg").showModal();
 </script>
 </body>
 </html>
